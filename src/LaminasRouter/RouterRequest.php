@@ -17,6 +17,7 @@ use function is_string;
 use function preg_replace;
 use function rtrim;
 use function str_contains;
+use function str_ends_with;
 use function str_replace;
 use function str_starts_with;
 use function strlen;
@@ -118,13 +119,13 @@ final class RouterRequest extends Request
         }
 
         // Full base URL matches.
-        if (str_starts_with($this->requestUri, $baseUrl)) {
+        if ($this->requestUriStartsWithPath($baseUrl)) {
             return $baseUrl;
         }
 
         // Directory portion of the base URL matches.
         $baseDir = str_replace('\\', '/', dirname($baseUrl));
-        if (str_starts_with($this->requestUri, $baseDir)) {
+        if ($this->requestUriStartsWithPath($baseDir)) {
             return $baseDir;
         }
 
@@ -148,6 +149,25 @@ final class RouterRequest extends Request
         }
 
         return $baseUrl;
+    }
+
+    /**
+     * Whether the request URI starts with the given path on a segment boundary,
+     * so "/sub" matches "/sub", "/sub/foo" and "/sub?foo" but not "/submarine".
+     */
+    private function requestUriStartsWithPath(string $path): bool
+    {
+        if (! str_starts_with($this->requestUri, $path)) {
+            return false;
+        }
+
+        if (str_ends_with($path, '/')) {
+            return true;
+        }
+
+        $next = substr($this->requestUri, strlen($path), 1);
+
+        return in_array($next, ['', '/', '?', '#'], true);
     }
 
     private function serverParam(string $name): ?string

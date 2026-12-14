@@ -75,6 +75,44 @@ final class RouterRequestTest extends TestCase
             '/other?next=/sub/index.php',
             '',
         ];
+        yield 'subdirectory must not match a longer path prefix' => [
+            [
+                'SCRIPT_FILENAME' => 'index.php',
+                'SCRIPT_NAME'     => '/sub/index.php',
+                'PHP_SELF'        => '/sub/index.php',
+            ],
+            '/submarine/foo',
+            '',
+        ];
+        yield 'subdirectory must not match a longer path prefix with trailing slash' => [
+            ['SCRIPT_FILENAME' => 'index.php', 'SCRIPT_NAME' => '/sub/index.php', 'PHP_SELF' => '/sub/index.php'],
+            '/submarine/',
+            '',
+        ];
+        yield 'front controller must not match a longer path prefix' => [
+            [
+                'SCRIPT_FILENAME' => 'index.php',
+                'SCRIPT_NAME'     => '/sub/index.php',
+                'PHP_SELF'        => '/sub/index.php',
+            ],
+            '/sub/index.php-extra/foo',
+            '/sub',
+        ];
+        yield 'subdirectory without trailing path' => [
+            ['SCRIPT_FILENAME' => 'index.php', 'SCRIPT_NAME' => '/sub/index.php', 'PHP_SELF' => '/sub/index.php'],
+            '/sub',
+            '/sub',
+        ];
+        yield 'subdirectory followed by query string' => [
+            ['SCRIPT_FILENAME' => 'index.php', 'SCRIPT_NAME' => '/sub/index.php', 'PHP_SELF' => '/sub/index.php'],
+            '/sub?foo=1',
+            '/sub',
+        ];
+        yield 'front controller followed by query string' => [
+            ['SCRIPT_FILENAME' => 'index.php', 'SCRIPT_NAME' => '/sub/index.php', 'PHP_SELF' => '/sub/index.php'],
+            '/sub/index.php?foo=1',
+            '/sub/index.php',
+        ];
     }
 
     /**
